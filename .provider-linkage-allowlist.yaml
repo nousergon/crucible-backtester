@@ -8,46 +8,8 @@
 # Generated 2026-08-29 from the guard's first run against this repo
 # (7 raw findings, 0 genuine violations after triage).
 schema_version: 1
-entries:
-  - path: infrastructure/deploy_concordance.sh
-    pattern: anthropic:env_key
-    reason: >-
-      Prose in a code comment naming ANTHROPIC_API_KEY as one of this
-      Lambda's OTHER, container-image-owned env vars that this script does
-      not set or read -- the script itself only merges KREPIS_* router
-      addressing variables (see _apply_router_env below the flagged line).
-      The comment documents a known uncodified-env gap tracked on the
-      sibling research Lambda (alpha-engine-config-I6377), not a live
-      direct-provider call site here.
-    expires: "2026-11-27"
-    tracking: alpha-engine-config-I9295
-  - path: tests/conftest.py
-    pattern: deepseek:base_url
-    reason: >-
-      Test fixture (_TEST_REGISTRY_YAML): a fake model-registry document used
-      to stub router resolution in tests. Every model entry routes through
-      route: egress_proxy at api_base http://127.0.0.1:8990 -- the
-      upstream_host: api.deepseek.com lines are inert metadata on the fixture
-      string, never dialed by the code under test, which only ever calls the
-      local egress proxy.
-    expires: "2026-11-27"
-    tracking: alpha-engine-config-I9295
-  - path: tests/test_no_secret_environ_reads.py
-    pattern: anthropic:env_key
-    reason: >-
-      Regression test asserting the literal's ABSENCE: this repo re-greps
-      for direct os.environ reads of pinned secrets (including
-      ANTHROPIC_API_KEY) on every CI run so one can't be silently
-      reintroduced post the 2026-05-12 .env-to-SSM migration. The literal
-      appears only inside the test's own denylist, never as a live read.
-    expires: "2026-11-27"
-    tracking: alpha-engine-config-I9295
-
-  # The `dist`-class entry that sat here cleared `krepis[openai]>=0.59.53` --
-  # the ROUTER package's own transport extra. nousergon-lib-PR422
-  # (alpha-engine-config-I11017) made that a property of the guard rather than
-  # of this file: a `dist` match falling inside a requirement spec whose
-  # PACKAGE is the router is no longer a finding anywhere in the fleet. The
-  # entry is therefore unnecessary, and an allowlist that outlives what it
-  # covers is how a suppression collection forms. Verified 2026-09-17 against
-  # this checkout with the merged guard: exit 0 without it.
+# Empty by design (2026-12-04): a file that names a provider credential only to
+# prove it is never read, or to remove it, declares that with the guard's
+# `# provider-linkage-guard: asserts-absence` marker instead of a dated entry,
+# and test fixtures use a placeholder upstream host.
+entries: []

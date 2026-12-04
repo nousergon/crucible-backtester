@@ -41,6 +41,17 @@ _SCRIPTS = {
     "concordance": _INFRA / "deploy_concordance.sh",
     "counterfactual": _INFRA / "deploy_counterfactual.sh",
 }
+#: A deny list that names a provider credential lives in its own sourced file, which carries the
+#: provider-linkage guard's asserts-absence marker for that list alone.
+_DENIED_KEYS_FILE = _INFRA / "lambda_env_denied_keys.sh"
+
+
+def _declared(name: str) -> str:
+    """The deploy script's text with the deny-list file it sources inlined."""
+    code = _SCRIPTS[name].read_text(encoding="utf-8")
+    if 'source "${SCRIPT_DIR}/lambda_env_denied_keys.sh"' in code:
+        code += "\n" + _DENIED_KEYS_FILE.read_text(encoding="utf-8")
+    return code
 
 
 @pytest.mark.parametrize("name", sorted(_SCRIPTS))
@@ -51,7 +62,7 @@ def test_deploy_script_exists(name: str) -> None:
 @pytest.mark.parametrize("name", sorted(_SCRIPTS))
 def test_github_token_is_on_the_deny_list(name: str) -> None:
     """The credential that caused I7924 must be named, not merely implied."""
-    code = _SCRIPTS[name].read_text(encoding="utf-8")
+    code = _declared(name)
     assert "LAMBDA_ENV_DENIED_KEYS=(" in code, (
         f"{name}: the deploy no longer declares a denied-key set — a "
         "variable set by hand now outlives every deploy again "
@@ -193,14 +204,14 @@ def test_krepis_floor_does_not_need_the_deploy_role_to_list_aliases() -> None:
 
 
 # alpha-engine-config-I6789. The two tests below read the denied names from the
-# deploy script rather than spelling a provider credential here: the repo's
+# deploy script (and the deny-list file it sources) rather than spelling a provider credential here: the repo's
 # provider direct-linkage guard treats such a literal in Python as a linkage,
 # and a test is no reason to allowlist one.
 _SSM_HYDRATED = {"GITHUB_TOKEN"}  # loaded from SSM by the handler by design
 
 
 def _concordance_denied_keys() -> list[str]:
-    code = _SCRIPTS["concordance"].read_text(encoding="utf-8")
+    code = _declared("concordance")
     return code.split("LAMBDA_ENV_DENIED_KEYS=(", 1)[1].split(")", 1)[0].split()
 
 
