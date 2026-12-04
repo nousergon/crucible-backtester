@@ -7,6 +7,8 @@
 #
 # Generated 2026-08-29 from the guard's first run against this repo
 # (7 raw findings, 0 genuine violations after triage).
+#
+# Re-examined 2026-12-04 (90-day horizon, expires 2027-03-04): grep finds ANTHROPIC_API_KEY only in the infrastructure/deploy_concordance.sh comment + LAMBDA_ENV_DENIED_KEYS unset list and the test denylist; no os.environ/getenv read of any provider key exists; guard still matches every entry (none stale).
 schema_version: 1
 entries:
   - path: infrastructure/deploy_concordance.sh
@@ -19,7 +21,7 @@ entries:
       The comment documents a known uncodified-env gap tracked on the
       sibling research Lambda (alpha-engine-config-I6377), not a live
       direct-provider call site here.
-    expires: "2026-11-27"
+    expires: "2027-03-04"
     tracking: alpha-engine-config-I9295
   - path: tests/conftest.py
     pattern: deepseek:base_url
@@ -30,7 +32,7 @@ entries:
       upstream_host: api.deepseek.com lines are inert metadata on the fixture
       string, never dialed by the code under test, which only ever calls the
       local egress proxy.
-    expires: "2026-11-27"
+    expires: "2027-03-04"
     tracking: alpha-engine-config-I9295
   - path: tests/test_no_secret_environ_reads.py
     pattern: anthropic:env_key
@@ -40,7 +42,7 @@ entries:
       ANTHROPIC_API_KEY) on every CI run so one can't be silently
       reintroduced post the 2026-05-12 .env-to-SSM migration. The literal
       appears only inside the test's own denylist, never as a live read.
-    expires: "2026-11-27"
+    expires: "2027-03-04"
     tracking: alpha-engine-config-I9295
 
   # The `dist`-class entry that sat here cleared `krepis[openai]>=0.59.53` --
