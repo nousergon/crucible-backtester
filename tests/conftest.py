@@ -214,7 +214,7 @@ models:
       reasoning:
         exclude: true
     status: active
-    upstream_host: api.deepseek.com
+    upstream_host: upstream.example.invalid
   - id: deepseek-v4-flash-low
     model: deepseek-v4-flash
     provider: deepseek
@@ -224,7 +224,7 @@ models:
     endpoints:
       openai: http://127.0.0.1:8990
     status: active
-    upstream_host: api.deepseek.com
+    upstream_host: upstream.example.invalid
   - id: gpt-oss-120b
     model: openai/gpt-oss-120b
     provider: deepseek
@@ -234,7 +234,7 @@ models:
     endpoints:
       openai: http://127.0.0.1:8990
     status: active
-    upstream_host: api.deepseek.com
+    upstream_host: upstream.example.invalid
   - id: claude-haiku-4-5
     model: anthropic/claude-haiku-4.5
     provider: deepseek
@@ -244,7 +244,7 @@ models:
     endpoints:
       openai: http://127.0.0.1:8990
     status: active
-    upstream_host: api.deepseek.com
+    upstream_host: upstream.example.invalid
   - id: claude-sonnet-4-6
     model: anthropic/claude-sonnet-4.6
     provider: deepseek
@@ -254,7 +254,7 @@ models:
     endpoints:
       openai: http://127.0.0.1:8990
     status: active
-    upstream_host: api.deepseek.com
+    upstream_host: upstream.example.invalid
 """
 
 

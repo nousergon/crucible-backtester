@@ -228,13 +228,11 @@ python3 -m krepis.aws merge-lambda-env --function-name alpha-engine-replay-conco
 # silent no-op on the alias (L4497). --missing-ok: every deploy after the
 # first finds the key already gone.
 #
-# ANTHROPIC_API_KEY (alpha-engine-config-I6789): a provider credential is a
-# router bypass (llm-egress-proxy-policy §2a). Nothing this function runs
-# reads it: lambda_concordance/handler.py lists no provider key, and the
-# target-model call authenticates to the router edge with this function's
-# own KREPIS_ROUTER_CREDENTIAL_SECRET (I2997, I7878). The key survived only
-# because _apply_router_env above carries every live variable forward.
-LAMBDA_ENV_DENIED_KEYS=(GITHUB_TOKEN ANTHROPIC_API_KEY)
+# The provider credential in the list (alpha-engine-config-I6789) survived only
+# because _apply_router_env above carries every live variable forward; nothing
+# this function runs reads it. The list and its reasons: lambda_env_denied_keys.sh.
+# shellcheck source=infrastructure/lambda_env_denied_keys.sh
+source "${SCRIPT_DIR}/lambda_env_denied_keys.sh"
 
 echo ""
 echo "==> Converging Lambda environment on ${LAMBDA_FUNCTION} (removing denied keys)..."
