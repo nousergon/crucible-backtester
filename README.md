@@ -3,17 +3,15 @@
 > Part of [**Crucible**](https://nousergon.ai) — a [Nous Ergon](https://nousergon.ai) product: a harness for rigorous AI/ML experiments in finance, an equity research-and-trading system instrumented end-to-end. Repo and S3 names use the underlying project codename `alpha-engine`.
 
 [![Part of Crucible](https://img.shields.io/badge/Part_of-Crucible-1a73e8?style=flat-square)](https://nousergon.ai)
-[![Python](https://img.shields.io/badge/python-3.11+-blue?style=flat-square)](https://www.python.org/)
 [![vectorbt](https://img.shields.io/badge/vectorbt-1a73e8?style=flat-square)](https://vectorbt.dev/)
 [![LightGBM](https://img.shields.io/badge/LightGBM-1a73e8?style=flat-square)](https://lightgbm.readthedocs.io/)
-[![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-yellow?style=flat-square)](LICENSE)
-[![Phase 2 · Reliability](https://img.shields.io/badge/Phase_2-Reliability-e9c46a?style=flat-square)](https://github.com/nousergon/nousergon-docs#phase-trajectory)
+[![License](https://img.shields.io/github/license/nousergon/crucible-backtester?style=flat-square)](LICENSE)
+
+## What it is
 
 Weekly system evaluator and autonomous parameter optimizer. Reads historical signals + trades, measures signal quality, runs parameter sweeps, and writes four optimized configs back to S3 each week — closing the system's learning loop without manual intervention.
 
-> System overview, Step Function orchestration, and module relationships live in [`alpha-engine-docs`](https://github.com/nousergon/nousergon-docs). Code index lives in [`OVERVIEW.md`](OVERVIEW.md).
-
-## What this does
+### What this does
 
 - **Signal quality evaluation** — accuracy at 10d/30d, regime-conditional breakdowns, score-bucket analysis, sub-score attribution from `score_performance` table
 - **Autonomous config auto-apply** — writes four configs back to S3 each week: `scoring_weights.json` (Research), `executor_params.json` (Executor 60-trial random search over 6 risk params, ranked by Sharpe), `predictor_params.json` (veto threshold auto-tune), `research_params.json` (deferred until 200+ samples)
@@ -22,9 +20,39 @@ Weekly system evaluator and autonomous parameter optimizer. Reads historical sig
 - **Component grading** — A–F scorecard across all system components rolled into a 52-week trend, used for the weekly evaluator email
 - **LLM-as-judge eval** (consolidated 2026-04-24) — judge rubric scoring runs inside the same spot job as backtest + parity
 
-## Phase 2 measurement contribution
+## Why it exists
 
-This is the system's learning mechanism. Phase 2 contribution: every week the backtester captures whether the prior week's signals + parameter set produced expected outcomes, then writes the optimized parameter set forward. The weekly cadence + auto-apply discipline is the substrate that lets Phase 3 systematically tune toward sustained alpha — without it, parameter changes would require manual deployment and the feedback loop would close in months instead of weeks.
+This is the system's learning mechanism. Every week the backtester captures whether the prior week's signals + parameter set produced expected outcomes, then writes the optimized parameter set forward. The weekly cadence + auto-apply discipline is the substrate that lets later phases systematically tune toward sustained alpha — without it, parameter changes would require manual deployment and the feedback loop would close in months instead of weeks.
+
+## How to run
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+python backtest.py --mode signal-quality        # local signal-quality only
+python backtest.py --mode all --upload          # full run, upload results to S3
+python evaluate.py --mode diagnostics           # diagnostics, no config promotion
+python backtest.py --rollback                   # roll configs back to previous
+```
+
+Production runs weekly on an EC2 spot instance. The full list of run modes is in [`OVERVIEW.md`](OVERVIEW.md#run-modes).
+
+## How to run the tests
+
+```bash
+pip install pytest hypothesis pytest-cov
+pytest tests/ -v --cov=. --cov-report=term-missing
+```
+
+CI measures the whole source tree (`--cov=.`) against the single coverage floor in `pyproject.toml`; `tests/test_coverage_scope.py` guards that scope.
+
+## Documentation
+
+- [`OVERVIEW.md`](OVERVIEW.md) — code index, entry points, inputs/outputs, run modes
+- [`DOCS.md`](DOCS.md) and [`docs/`](docs/) — deeper documentation
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — contribution workflow
+- [`alpha-engine-docs`](https://github.com/nousergon/nousergon-docs) — system overview and Step Function orchestration
 
 ## Architecture
 
